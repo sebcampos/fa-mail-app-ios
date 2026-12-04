@@ -43,6 +43,8 @@ class LoginViewController: UIViewController {
         usernameTextField.placeholder = "Username"
         usernameTextField.borderStyle = .roundedRect
         usernameTextField.autocapitalizationType = .none
+        usernameTextField.autocorrectionType = .no
+        usernameTextField.textContentType = .username   // lets iOS Passwords fill and save it
         view.addSubview(usernameTextField)
         
         // Password Text Field
@@ -50,6 +52,7 @@ class LoginViewController: UIViewController {
         passwordTextField.placeholder = "Password"
         passwordTextField.borderStyle = .roundedRect
         passwordTextField.isSecureTextEntry = true
+        passwordTextField.textContentType = .password
         view.addSubview(passwordTextField)
         
         // Login Button
@@ -65,13 +68,8 @@ class LoginViewController: UIViewController {
         loadingIndicator.hidesWhenStopped = true
         view.addSubview(loadingIndicator)
         
-        let (username, password) = MyKeychainManager.retrieveCredentials()
-        if (username) != nil {
-            usernameTextField.text = username
-        }
-        if (password) != nil {
-            passwordTextField.text = password
-        }
+        // Login is filled by iOS Passwords (key icon above the keyboard) via
+        // Associated Domains (webcredentials:friendlyautomations.com), not by the app.
         
         // Layout constraints
         NSLayoutConstraint.activate([
@@ -135,11 +133,11 @@ class LoginViewController: UIViewController {
             if emailCount != -1 {
                 let email = imapSession.username + "@mail.friendlyautomations.com"
                 UserDefaults.standard.set(email, forKey: "userEmail")
-                APNManager.shared.sendDeviceTokenToServer()
+                APNManager.shared.startSession(username: username, password: password)
                 
                 // Credentials are correct, move to the email screen
                 DispatchQueue.main.async {
-                    let _ = MyKeychainManager.storeCredentials(username: username, password: password)
+                    // iOS offers "Save Password?" when this screen goes away after a successful login
                     self?.navigateToEmailScreen(imapSession: imapSession, smtpSession: smtpSession)
                 }
             } else {

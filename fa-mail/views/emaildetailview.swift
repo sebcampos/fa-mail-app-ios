@@ -249,11 +249,15 @@ class EmailDetailViewController: UIViewController, WKNavigationDelegate {
                     // If deletion is successful, pop the current view controller
                     let alert = UIAlertController(title: "Success", message: "mail deleted", preferredStyle: .alert)
                     alert.addAction(UIAlertAction(title: "OK", style: .default, handler: { _ in
-                        // Clear the right column when split, otherwise go back
-                        if let split = self?.splitViewController, !split.isCollapsed {
-                            let blank = UIViewController()
-                            blank.view.backgroundColor = .systemBackground
-                            split.setViewController(UINavigationController(rootViewController: blank), for: .secondary)
+                        // Clear the right column when split; in collapsed mode return to the inbox
+                        if let split = self?.splitViewController {
+                            if !split.isCollapsed {
+                                let blank = UIViewController()
+                                blank.view.backgroundColor = .systemBackground
+                                split.setViewController(UINavigationController(rootViewController: blank), for: .secondary)
+                            } else {
+                                split.show(.primary)
+                            }
                         } else {
                             self?.navigationController?.popViewController(animated: true)
                         }
